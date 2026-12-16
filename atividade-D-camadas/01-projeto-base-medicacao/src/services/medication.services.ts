@@ -1,4 +1,5 @@
 import { db } from "../database";
+import { BadRequestError, NotFoundError } from "../errors/HttpError";
 
 type MedicationRow = {
   id: number;
@@ -35,7 +36,12 @@ function isBlank(value: unknown): boolean {
   return typeof value !== "string" || value.trim() === "";
 }
 
-export function validateMedicationInput(body: Record<string, unknown>) {
+function validateMedicationInput(body: unknown): asserts body is CreateMedicationInput {
+  if (typeof body !== "object" || body === null) {
+    throw new BadRequestError("Um campo obrigatório não foi preenchido");
+  }
+
+  const input = body as Record<string, unknown>;
   const requiredKeys = [
     "patientName",
     "medicationName",
@@ -45,12 +51,10 @@ export function validateMedicationInput(body: Record<string, unknown>) {
   ];
 
   for (const key of requiredKeys) {
-    if (isBlank(body[key])) {
-      return "Um campo obrigatório não foi preenchido";
+    if (isBlank(input[key])) {
+      throw new BadRequestError("Um campo obrigatório não foi preenchido");
     }
   }
-
-  return null;
 }
 
 export function list(patientName: string) {
@@ -67,7 +71,9 @@ export function list(patientName: string) {
   return rows.map(toMedicationJson);
 }
 
-export function create(data: CreateMedicationInput) {
+export function create(data: unknown) {
+  validateMedicationInput(data);
+
   const {
     patientName,
     medicationName,
@@ -116,20 +122,22 @@ export function findById(id: string) {
     )
     .get(id) as MedicationRow | undefined;
 
-  return row ? toMedicationJson(row) : null;
+  if (!row) {
+    throw new NotFoundError("Prescrição não encontrada");
+  }
+
+  return toMedicationJson(row);
 }
 
-export function remove(id: string): boolean {
+export function remove(id: string): void {
   const existing = db
     .prepare("SELECT id FROM medication_orders WHERE id = ?")
     .get(id);
 
   if (!existing) {
-    return false;
+    throw new NotFoundError("Prescrição não encontrada.");
   }
 
   db.prepare("DELETE FROM medication_orders WHERE id = ?")
     .run(id);
-
-  return true;
 }

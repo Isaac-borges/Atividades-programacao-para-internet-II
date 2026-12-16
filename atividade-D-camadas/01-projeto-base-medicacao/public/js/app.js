@@ -5,6 +5,7 @@
  * evento -> ação -> estado -> render -> tela. Sempre nesse sentido.
  * ============================================================
  */
+import { renderApiError } from "./errors.js";
 import { listMedications, createMedication, getMedication, removeMedication } from "./api.js";
 import { subscribe, getState, setMedications, addMedication, selectMedication, setError, setDetailError, clearSelection, removeMedicationFromState } from "./state.js";
 import { renderCounter, renderLoading, renderError, renderMedicationList, renderDetail } from "./render.js";
@@ -52,7 +53,7 @@ subscribe(renderApp);
 //       const medications = await listMedications();
 //       setMedications(medications);
 //     } catch (error) {
-//       setError(error.message);
+//       setError(error.body?.error ? renderApiError(error.body) : error.message);
 //     }
 //   }
 //   start();
@@ -63,7 +64,7 @@ async function start() {
     const medications = await listMedications();
     setMedications(medications);
   } catch (error) {
-    setError(error.message);
+    setError(error.body?.error ? renderApiError(error.body) : error.message);
   }
 }
 
@@ -102,7 +103,7 @@ saveButton.addEventListener('click', async () => {
     notesInput.value = '';
 
   } catch (error) {
-    setFormFeedback(error.message, 'error');
+    setFormFeedback(error.body?.error ? renderApiError(error.body) : error.message, 'error');
   } finally {
     saveButton.disabled = false;
   }
@@ -125,7 +126,7 @@ async function openDetail(id) {
   try {
     await getMedication(id);
   } catch (error) {
-    setDetailError(error.message);
+    setDetailError(error.body?.error ? renderApiError(error.body) : error.message);
   }
 };
 
@@ -142,7 +143,7 @@ detailPanelElement.addEventListener('click', async (event) => {
       await removeMedication(state.selectedId);
       removeMedicationFromState(state.selectedId);
     } catch (error) {
-      setDetailError(error.message);
+      setDetailError(error.body?.error ? renderApiError(error.body) : error.message);
     }
   }
 })

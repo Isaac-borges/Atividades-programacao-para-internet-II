@@ -1,36 +1,29 @@
-/**
- * ============================================================
- * CAMADA DE COMUNICAÇÃO
- * ------------------------------------------------------------
- * Único arquivo autorizado a chamar `fetch`. Mesmo padrão do
- * Mini-Prontuário (Semana 01).
- * ============================================================
- */
-
+/** Camada de comunicação: único módulo que chama fetch. */
 const MEDICATIONS_URL = "/api/medications";
 
-// ============================================================
-// PASSO 2 — implemente listMedications()
-//   const response = await fetch(MEDICATIONS_URL);
-//   if (!response.ok) throw new Error(...)
-//   return response.json();
-// ============================================================
+async function checkResponse(response) {
+  if (response.ok) return;
+
+  const body = await response.json().catch(() => null);
+
+  const error = new Error(
+    body?.error?.message ??
+    `Não foi possível concluir a operação (HTTP ${response.status})`
+  );
+
+  error.body = body;
+  error.statusCode = response.status;
+
+  throw error;
+}
 
 export async function listMedications() {
   const response = await fetch(MEDICATIONS_URL);
 
-  if (!response.ok) {
-    throw new Error (`Não foi possível carregar (HTTP ${response.status})`);
-  }
+  await checkResponse(response);
 
   return response.json();
 }
-
-// ============================================================
-// PASSO 3 — implemente createMedication(medication)
-//   method: "POST", headers Content-Type, body: JSON.stringify(medication)
-//   se !response.ok, leia o corpo e jogue o erro com a mensagem do servidor
-// ============================================================
 
 export async function createMedication(medication) {
   const response = await fetch(MEDICATIONS_URL, {
@@ -39,47 +32,25 @@ export async function createMedication(medication) {
     body: JSON.stringify(medication),
   });
 
-  if (!response.ok) {
-    throw new Error(`Não foi possível adicionar (HTTP ${response.status})`)
-  }
+  await checkResponse(response);
 
   return response.json();
 }
-
-// ============================================================
-// PASSO 4 — implemente getMedication(id)
-//   fetch(`${MEDICATIONS_URL}/${id}`)
-//   response.status === 404 -> throw new Error("Prescrição não encontrada.")
-// ============================================================
 
 export async function getMedication(id) {
   const response = await fetch(`${MEDICATIONS_URL}/${id}`);
 
-  if (!response.ok) {
-    throw new Error(`Não foi possível carregar (HTTP ${response.status})`)
-  }
-
-  if (response.status === 404) {
-    throw new Error(`Prescrição não encontrada.`);
-  }
+  await checkResponse(response);
 
   return response.json();
 }
-
-// ============================================================
-// PASSO 5 — implemente removeMedication(id)
-//   method: "DELETE"
-//   sucesso = response.status === 204 (sem corpo, não dá pra fazer .json())
-// ============================================================
 
 export async function removeMedication(id) {
   const response = await fetch(`${MEDICATIONS_URL}/${id}`, {
     method: "DELETE",
   });
 
-  if (!response.ok) {
-    throw new Error(`Não foi possível carregar (HTTP ${response.status})`);
-  }
+  await checkResponse(response);
 
   return true;
 }

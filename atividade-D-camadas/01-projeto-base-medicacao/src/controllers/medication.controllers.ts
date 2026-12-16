@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import type { CreateMedicationInput } from "../validation/medication.schemas";
 import * as medicationService from "../services/medication.services";
 
 export function list(request: Request, response: Response) {
@@ -12,7 +13,10 @@ export function list(request: Request, response: Response) {
   response.status(200).json(medications);
 }
 
-export function create(request: Request, response: Response) {
+export function create(
+  request: Request<Record<string, never>, unknown, CreateMedicationInput>,
+  response: Response
+) {
   const medication = medicationService.create(request.body);
 
   response

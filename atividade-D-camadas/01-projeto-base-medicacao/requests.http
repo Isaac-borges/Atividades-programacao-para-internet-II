@@ -62,3 +62,71 @@ GET {{host}}/api/medications
 
 ### 11. BÔNUS: filtrar prescrições por paciente
 GET {{host}}/api/medications?patientName=Igor
+
+### 12. Múltiplos campos inválidos -> esperado 400
+POST {{host}}/api/medications
+Content-Type: application/json
+
+{
+  "patientName": " ",
+  "medicationName": "",
+  "dosage": "",
+  "route": "Oral",
+  "scheduledAt": "2026-09-10T25:00"
+}
+
+### 13. Via inválida -> esperado 400
+POST {{host}}/api/medications
+Content-Type: application/json
+
+{
+  "patientName": "Paciente Teste",
+  "medicationName": "Dipirona",
+  "dosage": "500mg",
+  "route": "Invalida",
+  "scheduledAt": "2026-09-10T18:00"
+}
+
+### 14. Data inexistente -> esperado 400
+POST {{host}}/api/medications
+Content-Type: application/json
+
+{
+  "patientName": "Paciente Teste",
+  "medicationName": "Dipirona",
+  "dosage": "500mg",
+  "route": "Oral",
+  "scheduledAt": "2026-02-30T18:00"
+}
+
+### 15. Tipo de dado inválido -> esperado 400
+POST {{host}}/api/medications
+Content-Type: application/json
+
+{
+  "patientName": "Paciente Teste",
+  "medicationName": "Dipirona",
+  "dosage": 500,
+  "route": "Oral",
+  "scheduledAt": "2026-09-10T18:00"
+}
+
+### 16. Observações opcionais -> esperado 201
+POST {{host}}/api/medications
+Content-Type: application/json
+
+{
+  "patientName": "Paciente Teste",
+  "medicationName": "Dipirona",
+  "dosage": "500mg",
+  "route": "Oral",
+  "scheduledAt": "2026-09-10T18:00",
+  "notes": null
+}
+
+### 17. JSON malformado -> esperado 400
+POST {{host}}/api/medications
+Content-Type: application/json
+
+{
+  "patientName": "Paciente Teste"

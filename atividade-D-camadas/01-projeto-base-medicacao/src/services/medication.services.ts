@@ -1,5 +1,6 @@
 import { db } from "../database";
-import { BadRequestError, NotFoundError } from "../errors/HttpError";
+import { NotFoundError } from "../errors/HttpError";
+import type { CreateMedicationInput } from "../validation/medication.schemas";
 
 type MedicationRow = {
   id: number;
@@ -9,15 +10,6 @@ type MedicationRow = {
   route: string;
   scheduled_at: string;
   notes: string | null;
-};
-
-type CreateMedicationInput = {
-  patientName: string;
-  medicationName: string;
-  dosage: string;
-  route: string;
-  scheduledAt: string;
-  notes?: string | null;
 };
 
 function toMedicationJson(row: MedicationRow) {
@@ -30,31 +22,6 @@ function toMedicationJson(row: MedicationRow) {
     scheduledAt: row.scheduled_at,
     notes: row.notes,
   };
-}
-
-function isBlank(value: unknown): boolean {
-  return typeof value !== "string" || value.trim() === "";
-}
-
-function validateMedicationInput(body: unknown): asserts body is CreateMedicationInput {
-  if (typeof body !== "object" || body === null) {
-    throw new BadRequestError("Um campo obrigatório não foi preenchido");
-  }
-
-  const input = body as Record<string, unknown>;
-  const requiredKeys = [
-    "patientName",
-    "medicationName",
-    "dosage",
-    "route",
-    "scheduledAt",
-  ];
-
-  for (const key of requiredKeys) {
-    if (isBlank(input[key])) {
-      throw new BadRequestError("Um campo obrigatório não foi preenchido");
-    }
-  }
 }
 
 export function list(patientName: string) {
@@ -71,9 +38,7 @@ export function list(patientName: string) {
   return rows.map(toMedicationJson);
 }
 
-export function create(data: unknown) {
-  validateMedicationInput(data);
-
+export function create(data: CreateMedicationInput) {
   const {
     patientName,
     medicationName,
@@ -95,9 +60,7 @@ export function create(data: unknown) {
       dosage,
       route,
       scheduledAt,
-      typeof notes === "string" && notes.trim() !== ""
-        ? notes.trim()
-        : null
+      notes || null
     );
 
   const created = db

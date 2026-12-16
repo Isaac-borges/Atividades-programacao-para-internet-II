@@ -1,8 +1,12 @@
 import { Router } from "express";
+import * as medicationController from "../controllers/medication.controllers";
 
-export const medicationRouter = Router({ mergeParams: true });
+export const medicationRouter = Router();
 
-medicationRouter.get("/");
-medicationRouter.post("/");
+medicationRouter.get("/", medicationController.list);
 
-medicationRouter.get("/:id");
+medicationRouter.post("/", medicationController.create);
+
+medicationRouter.get("/:id", medicationController.findById);
+
+medicationRouter.delete("/:id", medicationController.remove);

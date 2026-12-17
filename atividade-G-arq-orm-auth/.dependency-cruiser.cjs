@@ -44,6 +44,13 @@ module.exports = {
       from: { path: "^src/services" },
       to: { path: "^src/(controllers|routes|middlewares)|^node_modules/(express|multer)" },
     },
+    {
+      name: "so-repositories-importam-o-driver",
+      comment: "Somente repositories importam a conexão; database.ts abre o próprio driver.",
+      severity: "error",
+      from: { path: "^src/(?!repositories/)" },
+      to: { path: "^src/database(?:\\.ts)?$|^node_modules/@prisma(/|$)" },
+    },
   ],
   options: {
     doNotFollow: { path: "node_modules" },

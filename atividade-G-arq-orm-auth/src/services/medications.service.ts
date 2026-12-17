@@ -1,53 +1,21 @@
-/**
- * Service de MedicationRequest (a prescrição de um atendimento).
- *
- * TODO ARQ-3 — extrair `repositories/medications.repository.ts`
- * (interface + adapter SQLite), como nos ARQ-1 e ARQ-2.
- */
-import type { Request } from "express";
-import { db } from "../database";
-import { getEncounterById } from "./encounters.service";
+/** Service de MedicationRequest — recebe identificadores, não Request. */
+import type { MedicationsRepository } from "../repositories/medications.repository";
 import type { CreateMedicationInput } from "../validation/medications.schemas";
+import type { EncountersService } from "./encounters.service";
 
-type MedicationRow = {
-  id: number;
-  encounter_id: number;
-  medication: string;
-  dosage: string;
-};
+export class MedicationsService {
+  constructor(
+    private readonly repository: MedicationsRepository,
+    private readonly encounters: Pick<EncountersService, "getEncounterById">,
+  ) {}
 
-function toMedicationJson(row: MedicationRow) {
-  return {
-    id: row.id,
-    encounterId: row.encounter_id,
-    medication: row.medication,
-    dosage: row.dosage,
-  };
-}
+  async listMedicationsByEncounter(encounterId: number) {
+    await this.encounters.getEncounterById(encounterId);
+    return this.repository.findByEncounterId(encounterId);
+  }
 
-const SELECT = "SELECT id, encounter_id, medication, dosage FROM medication_requests";
-
-export function listMedicationsByEncounter(request: Request) {
-  const encounterId = Number(request.params.encounterId);
-  getEncounterById(encounterId); // 404 se o atendimento não existe
-
-  const rows = db
-    .prepare(`${SELECT} WHERE encounter_id = ? ORDER BY id`)
-    .all(encounterId) as MedicationRow[];
-
-  return rows.map(toMedicationJson);
-}
-
-export function createMedication(encounterId: number, input: CreateMedicationInput) {
-  getEncounterById(encounterId);
-
-  const result = db
-    .prepare(
-      `INSERT INTO medication_requests (encounter_id, medication, dosage)
-       VALUES (?, ?, ?)`,
-    )
-    .run(encounterId, input.medication, input.dosage);
-
-  const row = db.prepare(`${SELECT} WHERE id = ?`).get(result.lastInsertRowid) as MedicationRow;
-  return toMedicationJson(row);
+  async createMedication(encounterId: number, input: CreateMedicationInput) {
+    await this.encounters.getEncounterById(encounterId);
+    return this.repository.create(encounterId, input);
+  }
 }

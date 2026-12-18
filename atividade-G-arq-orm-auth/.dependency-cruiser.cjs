@@ -46,10 +46,10 @@ module.exports = {
     },
     {
       name: "so-repositories-importam-o-driver",
-      comment: "Somente repositories importam a conexão; database.ts abre o próprio driver.",
+      comment: "Somente repositories importam a conexão ou os drivers. database.ts é a exceção para abrir a conexão SQLite.",
       severity: "error",
-      from: { path: "^src/(?!repositories/)" },
-      to: { path: "^src/database(?:\\.ts)?$|^node_modules/@prisma(/|$)" },
+      from: { path: "^src/(?!repositories/|database\\.ts$)" },
+      to: { path: "^src/database(?:\\.ts)?$|^node_modules/(better-sqlite3|@prisma)(/|$)" },
     },
   ],
   options: {

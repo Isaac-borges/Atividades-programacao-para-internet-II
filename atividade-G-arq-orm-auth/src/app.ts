@@ -11,14 +11,14 @@ import { createMedicationsController } from "./controllers/medications.controlle
 import { PatientsService } from "./services/patients.service";
 import { EncountersService } from "./services/encounters.service";
 import { MedicationsService } from "./services/medications.service";
-import { SqlitePatientsRepository } from "./repositories/patients.repository";
-import { SqliteEncountersRepository } from "./repositories/encounters.repository";
-import { SqliteMedicationsRepository } from "./repositories/medications.repository";
+import { PrismaPatientsRepository } from "./repositories/patients.prisma.repository";
+import { PrismaEncountersRepository } from "./repositories/encounters.prisma.repository";
+import { PrismaMedicationsRepository } from "./repositories/medications.prisma.repository";
 
 // Raiz de composição: somente aqui escolhemos os adapters concretos.
-const patients = new PatientsService(new SqlitePatientsRepository());
-const encounters = new EncountersService(new SqliteEncountersRepository(), patients);
-const medications = new MedicationsService(new SqliteMedicationsRepository(), encounters);
+const patients = new PatientsService(new PrismaPatientsRepository());
+const encounters = new EncountersService(new PrismaEncountersRepository(), patients);
+const medications = new MedicationsService(new PrismaMedicationsRepository(), encounters);
 
 export const app = express();
 

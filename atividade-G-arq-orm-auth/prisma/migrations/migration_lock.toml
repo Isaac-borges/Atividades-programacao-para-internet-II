@@ -1,0 +1,2 @@
+# Provider das migrations versionadas.
+provider = "sqlite"

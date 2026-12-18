@@ -1,5 +1,4 @@
-// ORM-1: representação inicial de database/schema.sql, ainda em snake_case.
-// Confirmar por prisma db pull no banco SQLite existente antes do ORM-2.
+// ORM-2: nomes do domínio em PascalCase/camelCase, sem alterar o banco.
 generator client {
   provider = "prisma-client-js"
 }
@@ -9,34 +8,38 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model patients {
-  id           Int          @id @default(autoincrement())
-  name         String
-  birth_date   String
-  national_id  String       @unique
-  photo_url    String?
-  active       Int          @default(1)
-  encounters   encounters[]
+model Patient {
+  id         Int         @id @default(autoincrement())
+  name       String
+  birthDate  String      @map("birth_date")
+  nationalId String      @unique @map("national_id")
+  photoUrl   String?     @map("photo_url")
+  active     Int         @default(1)
+  encounters Encounter[]
+
+  @@map("patients")
 }
 
-model encounters {
-  id                  Int                   @id @default(autoincrement())
-  patient_id          Int
-  started_at          String
-  chief_complaint     String
-  notes               String?
-  patients            patients              @relation(fields: [patient_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  medication_requests medication_requests[]
+model Encounter {
+  id                 Int                 @id @default(autoincrement())
+  patientId          Int                 @map("patient_id")
+  startedAt          String              @map("started_at")
+  chiefComplaint     String              @map("chief_complaint")
+  notes              String?
+  patient            Patient             @relation(fields: [patientId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  medicationRequests MedicationRequest[]
 
-  @@index([patient_id], map: "idx_encounters_patient")
+  @@index([patientId], map: "idx_encounters_patient")
+  @@map("encounters")
 }
 
-model medication_requests {
-  id           Int        @id @default(autoincrement())
-  encounter_id Int
-  medication   String
-  dosage       String
-  encounters   encounters @relation(fields: [encounter_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+model MedicationRequest {
+  id          Int       @id @default(autoincrement())
+  encounterId Int       @map("encounter_id")
+  medication  String
+  dosage      String
+  encounter   Encounter @relation(fields: [encounterId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-  @@index([encounter_id], map: "idx_medreq_encounter")
+  @@index([encounterId], map: "idx_medreq_encounter")
+  @@map("medication_requests")
 }
